@@ -1,0 +1,67 @@
+{% from "_ojito.html" import estilos, boton, script %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Crear administrador' if modo == 'setup' else 'Iniciar sesión' }} - SG Aron's EIRL</title>
+<style>
+:root{--naranja:#d9470b;--naranja2:#bd3907;--texto:#333;--gris:#777;--borde:#d9d5d1;--fondo:#f7f6f4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:12px;background:var(--fondo);font-family:Arial,Helvetica,sans-serif;color:var(--texto);display:flex;align-items:center;justify-content:center}
+.panel{width:min(700px,100%);background:#fff;border:1px solid var(--borde);border-radius:15px;padding:58px 53px 54px;box-shadow:0 1px 2px #00000008}
+h1{font-size:35px;line-height:1.2;color:var(--naranja);margin:0 0 10px;font-weight:700}
+.sub{font-size:23px;color:#666;margin:0 0 30px;line-height:1.35}
+.msg{font-size:20px;line-height:1.45;padding:20px 25px;border-radius:10px;margin:0 0 24px}
+.msg.error{background:#fceaea;color:#922525}.msg.ok{background:#e8f5e9;color:#216536}
+label{display:block;font-size:21px;margin:0 0 24px}
+input{display:block;width:100%;height:68px;margin-top:9px;padding:13px 18px;border:1px solid var(--borde);border-radius:13px;font-size:22px;color:#333;background:white;outline:none}
+input:focus{border:2px solid #222;padding:12px 17px}
+.clave-wrap{margin-top:9px}.clave-wrap input{margin-top:0;padding-right:72px}
+.hint{font-size:18px;color:var(--gris);line-height:1.4;margin:-1px 0 25px}
+button.primary{width:100%;height:70px;border:0;border-radius:10px;background:var(--naranja);color:#fff;font-size:23px;cursor:pointer;margin-top:4px}
+button.primary:hover{background:var(--naranja2)}
+.link{display:block;text-align:center;margin-top:25px;color:var(--naranja2);font-size:17px;text-decoration:none}
+.link:hover{text-decoration:underline}
+@media(max-width:560px){.panel{padding:34px 23px}h1{font-size:27px}.sub{font-size:18px}label{font-size:18px}input{height:58px;font-size:18px}.msg{font-size:17px;padding:14px}}
+</style>
+{{ estilos() }}</head>
+<body><main class="panel">
+<h1>SG Aron's EIRL – Pollón Dorado</h1>
+<p class="sub">{{ 'Primera vez: cree el usuario Administrador.' if modo == 'setup' else 'Ingrese con su usuario y contraseña.' }}</p>
+{% with mensajes=get_flashed_messages(with_categories=true) %}{% for categoria, texto in mensajes %}<div class="msg {{ categoria }}" role="alert">{{ texto }}</div>{% endfor %}{% endwith %}
+<form method="post" id="formLogin">
+<input type="hidden" name="csrf" value="{{ csrf_token }}">
+<label>Usuario
+<input name="usuario" id="usuario" required autocomplete="username" autofocus minlength="4" maxlength="15" placeholder="Ingrese su nombre de usuario" pattern="[A-Za-z][A-Za-z0-9_]{3,14}">
+</label>
+{% if modo == 'setup' %}
+<label>Nombre completo
+<input name="nombre" id="nombre" required maxlength="60" autocomplete="name" placeholder="Nombres y apellidos">
+</label>
+<p class="hint">Nombres y apellidos, solo letras (sin números).</p>
+{% endif %}
+<label>Contraseña
+<div class="clave-wrap"><input type="password" name="clave" id="clave" required maxlength="128" autocomplete="{{ 'new-password' if modo == 'setup' else 'current-password' }}" placeholder="{{ 'Ingrese su contraseña' if modo == 'login' else 'Mínimo 8 caracteres' }}" {{ 'minlength=8' if modo == 'setup' else '' }}>
+{{ boton('clave') }}</div>
+</label>
+{% if modo == 'setup' %}
+<label>Repita la contraseña
+<div class="clave-wrap"><input type="password" name="clave2" id="clave2" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Repita la contraseña">
+{{ boton('clave2') }}</div>
+</label>
+<p class="hint">Mínimo 8 caracteres, con letras y números.</p>
+{% endif %}
+<button class="primary" type="submit">{{ 'Crear administrador' if modo == 'setup' else 'Iniciar sesión' }}</button>
+</form>
+{% if modo == 'login' and not hay_admin %}
+<a class="link" href="{{ url_for('configuracion_inicial') }}">Primera vez: crear usuario Administrador</a>
+{% endif %}
+</main>
+{{ script() }}
+<script>
+const form=document.getElementById('formLogin');
+form.addEventListener('submit',event=>{
+ const first=document.getElementById('clave'), second=document.getElementById('clave2');
+ if(first&&second&&first.value!==second.value){event.preventDefault();second.setCustomValidity('Las contraseñas no coinciden.');second.reportValidity();}
+ else if(second){second.setCustomValidity('');}
+});
+</script></body></html>
