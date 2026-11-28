@@ -1,9 +1,9 @@
 """Sistema de Asistencia de Trabajadores - SG Aron's EIRL (Pollon Dorado)
 Punto de entrada de la version de CONSOLA.   Ejecutar:  python main.py
-Arquitectura MVC:  models/ (datos y reglas)  views/ (lo que se ve)  controllers/ (interaccion)."""
+Arquitectura MVC:  modelos/ (datos y reglas)  vistas/ (lo que se ve)  controladores/ (interaccion)."""
 
 import sys
-from controllers.consola_controller import main
+from controladores.consola_controladora import main
 
 def configurar_utf8():
     """

@@ -8,7 +8,7 @@ import json
 import os
 from datetime import datetime
 
-from models.base_datos import CARPETA_DATA
+from modelos.base_datos import CARPETA_DATA
 
 
 def exportar_a_json(lista_empleados, lista_asistencias, planilla=None, nombre_archivo=None, mes=""):

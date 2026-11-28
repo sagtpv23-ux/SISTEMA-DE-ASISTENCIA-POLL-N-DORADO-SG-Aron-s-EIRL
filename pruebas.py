@@ -36,10 +36,10 @@ from modelos.base_datos import (guardar_empleados, cargar_empleados, guardar_asi
                                cargar_asistencias, importar_desde_csv)
 from modelos.validaciones import (validar_formato_mes, validar_nombre, validar_formato_fecha,
                                  validar_dni, validar_tarifa_hora, normalizar_hora, formatear_hora_12)
-from viwe.reporte_excel import exportar_a_excel
+from vistas.reporte_excel import exportar_a_excel
 from modelos import base_datos
 from vistas import consola as vista
-from controladores import consola_controller
+from controladores import consola_controladora
 
 RESULTADOS = []
 
@@ -318,13 +318,13 @@ def ejecutar():
     caso("P29", "Meses con asistencias registradas (para detectar un mes equivocado)", "['2026-09', '2026-10']", p29)
 
     # ---------- Captura de datos: no se avanza con un dato invalido ----------
-    guardados = (consola_controller.guardar_empleados, consola_controller.guardar_asistencias)
-    consola_controller.guardar_empleados = lambda *a, **k: True      # las pruebas no escriben en data/
-    consola_controller.guardar_asistencias = lambda *a, **k: True
+    guardados = (consola_controladora.guardar_empleados, consola_controladora.guardar_asistencias)
+    consola_controladora.guardar_empleados = lambda *a, **k: True      # las pruebas no escriben en data/
+    consola_controladora.guardar_asistencias = lambda *a, **k: True
     # La auditoria tampoco escribe en data/: se captura en una lista (usuario, accion, entidad, detalle)
     AUDITORIA = []
-    registrar_original = consola_controller.registrar_auditoria
-    consola_controller.registrar_auditoria = (
+    registrar_original = consola_controladora.registrar_auditoria
+    consola_controladora.registrar_auditoria = (
         lambda usuario, accion, entidad, detalle="", ruta=None: AUDITORIA.append((usuario, accion, entidad, detalle)) or True)
 
     def p30():
@@ -349,7 +349,7 @@ def ejecutar():
                     "Gerente", "caja",
                     "N", "m",
                     "abc", "-3", "0", "8.5"]
-        _, texto, usadas = con_entradas(lambda: consola_controller.opcion_registrar(emp), entradas)
+        _, texto, usadas = con_entradas(lambda: consola_controladora.opcion_registrar(emp), entradas)
         rechazos = texto.count("Dato invalido")
         e = emp[0] if emp else {}
         ok = (len(emp) == 1 and e["nombres"] == "Ana" and e["apellidos"] == "Pérez Ñ" and e["cargo"] == "Caja"
@@ -359,13 +359,13 @@ def ejecutar():
 
     def p33():
         emp, _ = base()
-        res, texto, usadas = con_entradas(lambda: vista.pedir_dato("Codigo:", consola_controller.regla_codigo_nuevo(emp)), ["E001", "e002", "X1", "E003"])
+        res, texto, usadas = con_entradas(lambda: vista.pedir_dato("Codigo:", consola_controladora.regla_codigo_nuevo(emp)), ["E001", "e002", "X1", "E003"])
         return f"devuelve {res} tras {usadas} intentos ({texto.count('Dato invalido')} rechazados)", res == "E003" and usadas == 4
     caso("P33", "Codigo nuevo: rechaza el formato incorrecto y los codigos ya registrados", "Devuelve E003 tras 4 intentos", p33)
 
     def p34():
         emp = []
-        _, texto, usadas = con_entradas(lambda: consola_controller.opcion_registrar(emp), ["E001", "@", "cancelar"])
+        _, texto, usadas = con_entradas(lambda: consola_controladora.opcion_registrar(emp), ["E001", "@", "cancelar"])
         return f"{len(emp)} trabajadores guardados, {usadas} entradas usadas", emp == [] and "cancelada" in texto and usadas == 3
     caso("P34", "Escribir cancelar sale de la operacion sin guardar nada", "0 trabajadores registrados", p34)
 
@@ -373,9 +373,9 @@ def ejecutar():
         emp, asi = base()
         entradas = ["E999", "E001", "2026-9-1", "2026-02-30", "2026-09-01", "25:00", "8:00", "X", ""]
         # el Administrador elige el trabajador; el Trabajador solo marca el suyo
-        consola_controller.SESION["usuario"] = {"usuario": "admin", "nombre": "Admin", "rol": "Administrador", "codigo_empleado": ""}
-        _, texto, usadas = con_entradas(lambda: consola_controller.opcion_entrada(emp, asi), entradas)
-        consola_controller.SESION["usuario"] = None
+        consola_controladora.SESION["usuario"] = {"usuario": "admin", "nombre": "Admin", "rol": "Administrador", "codigo_empleado": ""}
+        _, texto, usadas = con_entradas(lambda: consola_controladora.opcion_entrada(emp, asi), entradas)
+        consola_controladora.SESION["usuario"] = None
         r = asi[0] if asi else {}
         ok = (len(asi) == 1 and r["fecha"] == "2026-09-01" and r["hora_entrada"] == "08:00" and r["turno"] == "Mañana"
               and texto.count("Dato invalido") == 5 and usadas == len(entradas))
@@ -444,12 +444,12 @@ def ejecutar():
                         elif isinstance(nodo, ast.Import):
                             modulos.update(a.name.split(".")[0] for a in nodo.names)
             return modulos
-        modelos, vistas = importa("models"), importa("views")
-        ok = (not modelos & {"views", "controllers", "flask"}) and ("controllers" not in vistas)
-        return (f"models importa {sorted(modelos & {'views', 'controllers', 'flask'}) or 'nada de views/controllers/flask'}; "
-                f"views importa controllers: {'controllers' in vistas}"), ok
+        modelos, vistas = importa("modelos"), importa("vistas")
+        ok = (not modelos & {"vistas", "controladores", "flask"}) and ("controladores" not in vistas)
+        return (f"modelos importa {sorted(modelos & {'vistas', 'controladores', 'flask'}) or 'nada de vistas/controladores/flask'}; "
+                f"vistas importa controladores: {'controladores' in vistas}"), ok
     caso("P38", "Arquitectura MVC: los modelos no dependen de vistas ni controladores, y las vistas no dependen de controladores",
-         "models no importa views, controllers ni flask; views no importa controllers", p38)
+         "modelos no importa vistas, controladores ni flask; vistas no importa controladores", p38)
 
     def p39():
         malas = ["inf", "infinity", "-inf", "nan", "1e999", "1e2", "999999999", "501", "0", "-5", "8.555", "8,5", "٣", "", "abc"]
@@ -560,10 +560,10 @@ def ejecutar():
     import re
     import shutil
     import zipfile
-    from models import usuarios as mod_usuarios, auditoria as mod_auditoria
-    from models.empleado import modificar_empleado, eliminar_empleado
-    from views.reporte_csv import exportar_a_csv
-    from views.reporte_json import exportar_a_json
+    from modelos import usuarios as mod_usuarios, auditoria as mod_auditoria
+    from modelos.empleado import modificar_empleado, eliminar_empleado
+    from vistas.reporte_csv import exportar_a_csv
+    from vistas.reporte_json import exportar_a_json
 
     def usuarios_base():
         lista = []
@@ -589,7 +589,7 @@ def ejecutar():
 
     def como(usuario):
         """Fija la sesion de consola (None = sin sesion)."""
-        consola_controller.SESION["usuario"] = (
+        consola_controladora.SESION["usuario"] = (
             None if usuario is None else {"usuario": usuario, "nombre": usuario.title(),
                                            "rol": "Administrador" if usuario == "admin" else "Trabajador",
                                            "codigo_empleado": "" if usuario == "admin" else "E001"})
@@ -627,29 +627,29 @@ def ejecutar():
     def p46():
         lista = copy.deepcopy(USUARIOS_BASE)
         AUDITORIA.clear(); como(None)
-        entro, _, _ = con_claves(lambda: consola_controller.iniciar_sesion(lista), ["A", "ADMIN"], ["Clave1234"])
-        sesion_ok = consola_controller.SESION["usuario"]["usuario"] if consola_controller.SESION["usuario"] else None
+        entro, _, _ = con_claves(lambda: consola_controladora.iniciar_sesion(lista), ["A", "ADMIN"], ["Clave1234"])
+        sesion_ok = consola_controladora.SESION["usuario"]["usuario"] if consola_controladora.SESION["usuario"] else None
         como(None); AUDITORIA.clear()
-        fallo, texto, _ = con_claves(lambda: consola_controller.iniciar_sesion(lista), ["A", "admin"] * 3, ["a1", "b2", "c3"])
+        fallo, texto, _ = con_claves(lambda: consola_controladora.iniciar_sesion(lista), ["A", "admin"] * 3, ["a1", "b2", "c3"])
         fallos = [a for a in AUDITORIA if a[1] == "Login fallido"]
         como(None)
         return (f"entro={entro and entro['usuario']}, sesion={sesion_ok}; 3 claves malas -> {fallo}, "
                 f"login fallidos auditados: {len(fallos)}"), (
             entro is not None and sesion_ok == "admin" and fallo is None and len(fallos) == 3
-            and "Demasiados" in texto and consola_controller.SESION["usuario"] is None)
+            and "Demasiados" in texto and consola_controladora.SESION["usuario"] is None)
     caso("P46", "Login de consola: 3 intentos y se cierra; cada fallo queda en la auditoria",
          "Entra con clave correcta; con 3 claves malas no entra y registra 3 'Login fallido'", p46)
 
     def p47():
         lista = []
         como(None); AUDITORIA.clear()
-        guardado = consola_controller.insertar_usuario
-        consola_controller.insertar_usuario = lambda u: True
+        guardado = consola_controladora.insertar_usuario
+        consola_controladora.insertar_usuario = lambda u: True
         try:
-            res, texto, _ = con_claves(lambda: consola_controller.iniciar_sesion(lista),
+            res, texto, _ = con_claves(lambda: consola_controladora.iniciar_sesion(lista),
                                        ["admin", "Ana Perez"], ["Clave1234", "otraClave9", "Clave1234", "Clave1234"])
         finally:
-            consola_controller.insertar_usuario = guardado
+            consola_controladora.insertar_usuario = guardado
         como(None)
         return (f"sin usuarios previos -> se crea administrador: {res and res['usuario']}, rol {res and res['rol']}; "
                 f"clave guardada como hash: {lista[0]['clave_hash'].startswith('pbkdf2_sha256$')}; "
@@ -727,13 +727,13 @@ def ejecutar():
     def p51():
         emp, asi = [], []
         como("admin"); AUDITORIA.clear()
-        con_entradas(lambda: consola_controller.opcion_registrar(emp),
+        con_entradas(lambda: consola_controladora.opcion_registrar(emp),
                      ["E001", "Ana", "Perez", "70234815", "Caja", "M", "8.5"])
-        con_entradas(lambda: consola_controller.opcion_buscar(emp), ["E001"])
-        con_entradas(lambda: consola_controller.opcion_modificar(emp), ["E001", "", "", "", "Mesero", "", "9"])
-        cancelar, _, _ = con_entradas(lambda: consola_controller.opcion_eliminar(emp, asi), ["E001", "NO"]), 0, 0
+        con_entradas(lambda: consola_controladora.opcion_buscar(emp), ["E001"])
+        con_entradas(lambda: consola_controladora.opcion_modificar(emp), ["E001", "", "", "", "Mesero", "", "9"])
+        cancelar, _, _ = con_entradas(lambda: consola_controladora.opcion_eliminar(emp, asi), ["E001", "NO"]), 0, 0
         antes = len(AUDITORIA)
-        con_entradas(lambda: consola_controller.opcion_eliminar(emp, asi), ["E001", "SI"])
+        con_entradas(lambda: consola_controladora.opcion_eliminar(emp, asi), ["E001", "SI"])
         como(None)
         acciones = [(a[0], a[1], a[2]) for a in AUDITORIA]
         esperado = [("admin", "Insertar", "Trabajador"), ("admin", "Buscar", "Trabajador"),
@@ -745,24 +745,24 @@ def ejecutar():
 
     def p52():
         lista = copy.deepcopy(USUARIOS_BASE)
-        originales = (consola_controller.cargar_usuarios, consola_controller.cargar_empleados,
-                      consola_controller.cargar_asistencias, consola_controller.listar_auditoria)
-        consola_controller.cargar_usuarios = lambda: lista
-        consola_controller.cargar_empleados = lambda *a, **k: []
-        consola_controller.cargar_asistencias = lambda *a, **k: []
-        consola_controller.listar_auditoria = lambda *a, **k: [
+        originales = (consola_controladora.cargar_usuarios, consola_controladora.cargar_empleados,
+                      consola_controladora.cargar_asistencias, consola_controladora.listar_auditoria)
+        consola_controladora.cargar_usuarios = lambda: lista
+        consola_controladora.cargar_empleados = lambda *a, **k: []
+        consola_controladora.cargar_asistencias = lambda *a, **k: []
+        consola_controladora.listar_auditoria = lambda *a, **k: [
             {"fecha_hora": "2026-01-01 10:00:00", "usuario": "admin", "accion": "Insertar", "entidad": "Trabajador", "detalle": "x"}]
         try:
             # El Trabajador prueba TODAS las opciones de administracion (1,2,3,9,10,11,12,13,14) y luego una permitida (4)
-            _, texto_tr, _ = con_claves(consola_controller.main,
+            _, texto_tr, _ = con_claves(consola_controladora.main,
                                         ["T", "trabajador1", "1", "2", "3", "9", "10", "11", "12", "13", "14", "4", "cancelar", "0"],
                                         ["Clave5678"])
             como(None)
-            _, texto_ad, _ = con_claves(consola_controller.main, ["A", "admin", "13", "0"], ["Clave1234"])
+            _, texto_ad, _ = con_claves(consola_controladora.main, ["A", "admin", "13", "0"], ["Clave1234"])
             como(None)
         finally:
-            (consola_controller.cargar_usuarios, consola_controller.cargar_empleados,
-             consola_controller.cargar_asistencias, consola_controller.listar_auditoria) = originales
+            (consola_controladora.cargar_usuarios, consola_controladora.cargar_empleados,
+             consola_controladora.cargar_asistencias, consola_controladora.listar_auditoria) = originales
         denegadas = texto_tr.count("No tienes permiso.")
         menu_tr = texto_tr.split("Elige una opcion")[0]
         return (f"Trabajador: {denegadas}/9 opciones de administrador con 'No tienes permiso.'; su menu no muestra "
@@ -807,7 +807,7 @@ def ejecutar():
             base_datos.cargar_asistencias = lambda *a, **k: []
             base_datos.CARPETA_DATA = carpeta                 # la clave secreta se crea en una carpeta temporal
             try:
-                from controllers import web_controller
+                from controladores import web_controller
             finally:
                 base_datos.cargar_empleados, base_datos.cargar_asistencias, base_datos.CARPETA_DATA = guardados_bd
                 shutil.rmtree(carpeta, ignore_errors=True)
@@ -971,8 +971,8 @@ def ejecutar():
 
 
     # ---------- Reglas del nombre de usuario y roles (Administrador / Trabajador) ----------
-    from models.usuarios import tiene_permiso, PERMISOS_POR_ROL
-    from controllers.consola_controller import opciones_permitidas
+    from modelos.usuarios import tiene_permiso, PERMISOS_POR_ROL
+    from controladores.consola_controladora import opciones_permitidas
 
     def p57():
         validos = ["Juan", "ana_2026", "A1b2", "abcdefghijklmno", "Usuario_01", "Zeta"]
@@ -999,14 +999,14 @@ def ejecutar():
         # consola: la pregunta se repite hasta que el usuario es valido (no deja continuar)
         lista = copy.deepcopy(USUARIOS_BASE)
         como("admin"); AUDITORIA.clear()
-        guardado = consola_controller.insertar_usuario
-        consola_controller.insertar_usuario = lambda u: True
+        guardado = consola_controladora.insertar_usuario
+        consola_controladora.insertar_usuario = lambda u: True
         try:
-            _, texto, usadas = con_claves(lambda: consola_controller.opcion_crear_usuario(lista),
+            _, texto, usadas = con_claves(lambda: consola_controladora.opcion_crear_usuario(lista),
                                           ["12345", "ab", "juan perez", "juan-perez", " Juan_01", "Juan_01",
                                            "Juan Perez", "X", "T"], ["Clave1234", "Clave1234"])
         finally:
-            consola_controller.insertar_usuario = guardado
+            consola_controladora.insertar_usuario = guardado
         como(None)
         rechazos = texto.count("Dato invalido")
         nuevo = next((u for u in lista if u["usuario"] == "juan_01"), None)
@@ -1147,18 +1147,18 @@ def ejecutar():
         marcar_salida(asi, "E002", "2026-09-05", "20:00")
         lista = copy.deepcopy(USUARIOS_BASE)
         mod_usuarios.crear_usuario(lista, "sinvinculo", "Sin Vinculo", "Trabajador", "Clave9999")   # cuenta sin trabajador
-        originales = (consola_controller.cargar_usuarios, consola_controller.cargar_empleados, consola_controller.cargar_asistencias)
-        consola_controller.cargar_usuarios = lambda: lista
-        consola_controller.cargar_empleados = lambda *a, **k: emp
-        consola_controller.cargar_asistencias = lambda *a, **k: asi
+        originales = (consola_controladora.cargar_usuarios, consola_controladora.cargar_empleados, consola_controladora.cargar_asistencias)
+        consola_controladora.cargar_usuarios = lambda: lista
+        consola_controladora.cargar_empleados = lambda *a, **k: emp
+        consola_controladora.cargar_asistencias = lambda *a, **k: asi
         try:
-            _, texto, _ = con_claves(consola_controller.main, ["T", "trabajador1", "4", "2026-09-01", "08:00", "", "5", "2026-09-01", "16:00",
+            _, texto, _ = con_claves(consola_controladora.main, ["T", "trabajador1", "4", "2026-09-01", "08:00", "", "5", "2026-09-01", "16:00",
                                                               "6", "7", "8", "0"], ["Clave5678"])
             como(None)
-            _, texto_sin, _ = con_claves(consola_controller.main, ["T", "sinvinculo", "4", "0"], ["Clave9999"])
+            _, texto_sin, _ = con_claves(consola_controladora.main, ["T", "sinvinculo", "4", "0"], ["Clave9999"])
             como(None)
         finally:
-            consola_controller.cargar_usuarios, consola_controller.cargar_empleados, consola_controller.cargar_asistencias = originales
+            consola_controladora.cargar_usuarios, consola_controladora.cargar_empleados, consola_controladora.cargar_asistencias = originales
         propia = [r for r in asi if r["codigo_empleado"] == "E001"]
         marco_suya = len(propia) == 1 and propia[0]["hora_salida"] == "16:00"
         sin_pedir_codigo = "Codigo del trabajador" not in texto
@@ -1227,13 +1227,13 @@ def ejecutar():
 
     def p68():
         lista = copy.deepcopy(USUARIOS_BASE)
-        resultado, texto, usadas = con_claves(lambda: consola_controller.iniciar_sesion(lista),
+        resultado, texto, usadas = con_claves(lambda: consola_controladora.iniciar_sesion(lista),
                                               ["T", "admin", "X", "admin", "A", "admin"], ["Clave1234", "Clave1234", "Clave1234"])
         como(None)
         entro = resultado is not None and resultado["rol"] == "Administrador"
         rechazos = texto.count("Usuario, contraseña o rol incorrectos.")
         lista2 = copy.deepcopy(USUARIOS_BASE)
-        fallo, texto2, _ = con_claves(lambda: consola_controller.iniciar_sesion(lista2), ["A", "trabajador1"] * 3, ["Clave5678"] * 3)
+        fallo, texto2, _ = con_claves(lambda: consola_controladora.iniciar_sesion(lista2), ["A", "trabajador1"] * 3, ["Clave5678"] * 3)
         como(None)
         return (f"Administrador eligiendo T o una letra invalida -> {rechazos} rechazos y a la tercera entra como A: {entro}; "
                 f"Trabajador eligiendo A tres veces -> sesion {fallo}"), (
@@ -1390,12 +1390,12 @@ def ejecutar():
             xlsx = c.get(f"/exportar?mes={MES_HOY}&formato=excel")
             xlsx_ok = xlsx.status_code == 200 and xlsx.get_data()[:2] == b"PK"      # un .xlsx es un zip
         llamadas = []
-        original = consola_controller.exportar_a_excel
-        consola_controller.exportar_a_excel = lambda e, a, planilla=None: llamadas.append(1) or "reporte.xlsx"
+        original = consola_controladora.exportar_a_excel
+        consola_controladora.exportar_a_excel = lambda e, a, planilla=None: llamadas.append(1) or "reporte.xlsx"
         try:
-            _, texto, usadas = con_entradas(lambda: consola_controller.opcion_exportar(web.empleados, []), ["2026-09"])
+            _, texto, usadas = con_entradas(lambda: consola_controladora.opcion_exportar(web.empleados, []), ["2026-09"])
         finally:
-            consola_controller.exportar_a_excel = original
+            consola_controladora.exportar_a_excel = original
         _, menu, _ = con_entradas(lambda: vista.mostrar_menu({"usuario": "a", "rol": "Administrador"}, {str(n) for n in range(1, 15)}), [])
         consola_ok = llamadas == [1] and usadas == 1 and "CSV" not in texto and "10. Exportar reporte a Excel" in menu and "CSV" not in menu
         return (f"web sin botones CSV/JSON y con Excel: {sin_botones and con_excel}; csv/json/pdf rechazados: {solo_excel}; Excel descarga un .xlsx: {xlsx_ok}; "
@@ -1404,10 +1404,10 @@ def ejecutar():
     caso("P74", "La exportacion es solo a Excel (web y consola)",
          "Sin botones ni rutas de CSV/JSON; Excel funciona; la consola exporta solo a Excel", p74)
 
-    consola_controller.registrar_auditoria = registrar_original
+    consola_controladora.registrar_auditoria = registrar_original
     como(None)
 
-    consola_controller.guardar_empleados, consola_controller.guardar_asistencias = guardados
+    consola_controladora.guardar_empleados, consola_controladora.guardar_asistencias = guardados
 
     HORA_TOPE_POR_TURNO.clear()
     HORA_TOPE_POR_TURNO.update(topes_reales)

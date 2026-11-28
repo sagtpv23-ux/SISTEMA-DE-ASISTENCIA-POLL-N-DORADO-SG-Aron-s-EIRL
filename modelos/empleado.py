@@ -6,7 +6,7 @@ busqueda binaria recursiva y ordenamiento por codigo (sorted de Python)
 sobre la lista de empleados.
 """
 
-from models.validaciones import (
+from modelos.validaciones import (
     MAX_TARIFA_HORA,
     normalizar_turno,
     validar_codigo_formato,
@@ -29,9 +29,9 @@ def registrar_empleado(lista_empleados, codigo, nombres, apellidos, dni, cargo, 
     """
     Registra un nuevo empleado tras validar todos sus datos.
     turno: turno habitual (M/Mañana o T/Tarde). Cada jornada puede registrarse
-    con otro turno si el trabajador cubre un cambio (ver models/asistencia.py).
+    con otro turno si el trabajador cubre un cambio (ver modelos/asistencia.py).
     tarifa_hora: pago por hora trabajada en soles, usado para calcular
-    la planilla mensual (models/planilla.py).
+    la planilla mensual (modelos/planilla.py).
     Retorna (True, mensaje) o (False, mensaje_error).
     """
     codigo = codigo.strip().upper()

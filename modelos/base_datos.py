@@ -25,7 +25,7 @@ import sqlite3
 from contextlib import closing
 
 # La base de datos se guarda en la carpeta "data" junto a este modulo
-# La carpeta "data" esta en la raiz del proyecto (un nivel arriba de models/)
+# La carpeta "data" esta en la raiz del proyecto (un nivel arriba de modelos/)
 CARPETA_DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 RUTA_BD = os.path.join(CARPETA_DATA, "asistencia.db")
 

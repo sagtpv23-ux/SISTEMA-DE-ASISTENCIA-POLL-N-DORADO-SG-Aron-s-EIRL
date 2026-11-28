@@ -5,7 +5,7 @@ Punto de entrada de la version WEB (Flask).
 Ejecutar:   pip install flask openpyxl
             python app_web.py
 Se abre solo en Chrome: http://127.0.0.1:5000
-Las rutas estan en controllers/web_controller.py y la pagina en views/templates/index.html
+Las rutas estan en controladores/web_controller.py y la pagina en vistas/templates/index.html
 """
 
 import os
@@ -13,7 +13,7 @@ import subprocess
 import threading
 import webbrowser
 
-from controllers.web_controller import app
+from controladores.web_controlador import app
 
 
 def abrir_navegador():

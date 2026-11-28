@@ -2,12 +2,12 @@
 """
 CONTROLADOR (consola) - Logica de interaccion del menu.
 
-Recibe lo que el usuario elige, pide los datos a la VISTA (views/consola.py),
-llama a los MODELOS (models/) para validar, calcular y guardar, y devuelve el
+Recibe lo que el usuario elige, pide los datos a la VISTA (vistas/consola.py),
+llama a los MODELOS (modelos/) para validar, calcular y guardar, y devuelve el
 resultado a la vista. No imprime ni lee del teclado directamente.
 """
 
-from models.empleado import (
+from modelos.empleado import (
     registrar_empleado,
     modificar_empleado,
     eliminar_empleado,
@@ -17,7 +17,7 @@ from models.empleado import (
     buscar_binario_recursivo,
     dni_existe,
 )
-from models.asistencia import (
+from modelos.asistencia import (
     marcar_entrada,
     marcar_salida,
     buscar_asistencias_por_codigo,
@@ -25,7 +25,7 @@ from models.asistencia import (
     contar_tardanzas_recursivo,
     completar_turnos,
 )
-from models.base_datos import (
+from modelos.base_datos import (
     guardar_empleados,
     cargar_empleados,
     guardar_asistencias,
@@ -33,8 +33,8 @@ from models.base_datos import (
     cargar_usuarios,
     insertar_usuario,
 )
-from models.auditoria import registrar_auditoria, listar_auditoria
-from models.usuarios import (
+from modelos.auditoria import registrar_auditoria, listar_auditoria
+from modelos.usuarios import (
     MENSAJE_SIN_PERMISO,
     ROL_ADMIN,
     ROL_TRABAJADOR,
@@ -49,13 +49,13 @@ from models.usuarios import (
     tiene_permiso,
     validar_contrasena,
 )
-from models.planilla import (
+from modelos.planilla import (
     generar_planilla_mensual,
     total_planilla,
     contar_jornadas_mes,
     meses_con_datos,
 )
-from models.validaciones import (
+from modelos.validaciones import (
     MAX_TARIFA_HORA,
     codigo_existe,
     normalizar_hora,
@@ -68,11 +68,11 @@ from models.validaciones import (
     validar_tarifa_hora,
     validar_turno,
 )
-from views import consola as vista
-from views.reporte_excel import exportar_a_excel
+from vistas import consola as vista
+from vistas.reporte_excel import exportar_a_excel
 
 MAX_INTENTOS_LOGIN = 3
-# Permiso que necesita cada opcion del menu (los permisos de cada rol estan en models/usuarios.py)
+# Permiso que necesita cada opcion del menu (los permisos de cada rol estan en modelos/usuarios.py)
 PERMISO_POR_OPCION = {
     "1": "trabajadores", "2": "trabajadores", "3": "trabajadores",
     "4": "asistencia", "5": "asistencia", "6": "asistencia", "7": "asistencia", "8": "asistencia",

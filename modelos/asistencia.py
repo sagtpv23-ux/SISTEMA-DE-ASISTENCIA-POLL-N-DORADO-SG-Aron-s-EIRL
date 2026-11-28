@@ -7,8 +7,8 @@ recursivo de tardanzas.
 """
 
 from datetime import datetime
-from models.empleado import buscar_empleado_por_codigo
-from models.validaciones import (
+from modelos.empleado import buscar_empleado_por_codigo
+from modelos.validaciones import (
     formatear_hora_12,
     normalizar_turno,
     normalizar_hora,

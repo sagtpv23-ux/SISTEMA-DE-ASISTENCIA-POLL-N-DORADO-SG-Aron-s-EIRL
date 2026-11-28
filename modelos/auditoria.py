@@ -4,13 +4,13 @@ MODELO - Auditoria (historial de cambios).
 
 Registra QUIEN hizo QUE y CUANDO: Insertar, Modificar, Eliminar, Buscar,
 Exportar, Login, Logout y Login fallido. Los registros solo se agregan: la base
-de datos impide modificarlos o borrarlos (ver models/base_datos.py).
+de datos impide modificarlos o borrarlos (ver modelos/base_datos.py).
 Nunca se guardan contraseñas en el detalle.
 """
 
 from datetime import datetime
 
-from models import base_datos
+from modelos import base_datos
 
 ACCIONES = ("Acceso denegado", "Insertar", "Modificar", "Eliminar", "Buscar", "Exportar",
             "Login", "Logout", "Login fallido")
