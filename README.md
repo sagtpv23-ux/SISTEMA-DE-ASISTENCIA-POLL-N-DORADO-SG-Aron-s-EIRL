@@ -38,7 +38,7 @@ Hacer un sistema en Python que registre las entradas y salidas, que detecte solo
 
 Victor:git ignore, main, pruebas, README, requirements, modelo mvc. 
 Evelin:revisión seguridad, Planilla, Asistencia, consola
-Héctor:usuarios, empleado, web_controller, Consola_controller
+Héctor:usuarios, empleado, web_controller, consola_controladora
 Saúl:Auditoría, validaciones, reporte_CSV, ojito, index
 Alex:Base de datos, App_web, reporte_Json, Reporte Excel, login
 
@@ -99,7 +99,7 @@ PROYECTO_FINAL_EP-FUNDAMENTOS/
 │       ├── index.html            Página web (HTML + CSS): Trabajadores, Asistencia, Planilla, Auditoría y Usuarios
 │       └── login.html            Inicio de sesión y creación del primer Administrador
 ├── controladores/                  CONTROLADOR: lógica de interacción
-│   ├── consola_controller.py     Opciones del menú de consola
+│   ├── consola_controladora.py     Opciones del menú de consola
 │   └── web_controller.py         Rutas de la interfaz web (Flask)
 ├── pruebas.py                    Casos de prueba automáticos
 ├── data/                         Aquí se guardan la base de datos (asistencia.db) y el Excel (se crea sola)
