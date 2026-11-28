@@ -3,7 +3,7 @@ Punto de entrada de la version de CONSOLA.   Ejecutar:  python main.py
 Arquitectura MVC:  modelos/ (datos y reglas)  vistas/ (lo que se ve)  controladores/ (interaccion)."""
 
 import sys
-from controladores.consola_controller import main
+from controladores.consola_controladora import main
 
 def configurar_utf8():
     """
