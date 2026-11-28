@@ -10,7 +10,7 @@ import os
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
-from models.base_datos import CARPETA_DATA
+from modelos.base_datos import CARPETA_DATA
 
 
 def _escribir_hoja(hoja, encabezados, filas, clave_orden):

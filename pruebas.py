@@ -444,12 +444,12 @@ def ejecutar():
                         elif isinstance(nodo, ast.Import):
                             modulos.update(a.name.split(".")[0] for a in nodo.names)
             return modulos
-        modelos, vistas = importa("models"), importa("views")
-        ok = (not modelos & {"views", "controllers", "flask"}) and ("controllers" not in vistas)
-        return (f"models importa {sorted(modelos & {'views', 'controllers', 'flask'}) or 'nada de views/controllers/flask'}; "
-                f"views importa controllers: {'controllers' in vistas}"), ok
+        modelos, vistas = importa("modelos"), importa("vistas")
+        ok = (not modelos & {"vistas", "controladores", "flask"}) and ("controladores" not in vistas)
+        return (f"modelos importa {sorted(modelos & {'vistas', 'controladores', 'flask'}) or 'nada de vistas/controladores/flask'}; "
+                f"vistas importa controladores: {'controladores' in vistas}"), ok
     caso("P38", "Arquitectura MVC: los modelos no dependen de vistas ni controladores, y las vistas no dependen de controladores",
-         "models no importa views, controllers ni flask; views no importa controllers", p38)
+         "modelos no importa vistas, controladores ni flask; vistas no importa controladores", p38)
 
     def p39():
         malas = ["inf", "infinity", "-inf", "nan", "1e999", "1e2", "999999999", "501", "0", "-5", "8.555", "8,5", "٣", "", "abc"]
@@ -560,10 +560,10 @@ def ejecutar():
     import re
     import shutil
     import zipfile
-    from models import usuarios as mod_usuarios, auditoria as mod_auditoria
-    from models.empleado import modificar_empleado, eliminar_empleado
-    from views.reporte_csv import exportar_a_csv
-    from views.reporte_json import exportar_a_json
+    from modelos import usuarios as mod_usuarios, auditoria as mod_auditoria
+    from modelos.empleado import modificar_empleado, eliminar_empleado
+    from vistas.reporte_csv import exportar_a_csv
+    from vistas.reporte_json import exportar_a_json
 
     def usuarios_base():
         lista = []
@@ -807,7 +807,7 @@ def ejecutar():
             base_datos.cargar_asistencias = lambda *a, **k: []
             base_datos.CARPETA_DATA = carpeta                 # la clave secreta se crea en una carpeta temporal
             try:
-                from controllers import web_controller
+                from controladores import web_controller
             finally:
                 base_datos.cargar_empleados, base_datos.cargar_asistencias, base_datos.CARPETA_DATA = guardados_bd
                 shutil.rmtree(carpeta, ignore_errors=True)
@@ -971,8 +971,8 @@ def ejecutar():
 
 
     # ---------- Reglas del nombre de usuario y roles (Administrador / Trabajador) ----------
-    from models.usuarios import tiene_permiso, PERMISOS_POR_ROL
-    from controllers.consola_controller import opciones_permitidas
+    from modelos.usuarios import tiene_permiso, PERMISOS_POR_ROL
+    from controladores.consola_controller import opciones_permitidas
 
     def p57():
         validos = ["Juan", "ana_2026", "A1b2", "abcdefghijklmno", "Usuario_01", "Zeta"]

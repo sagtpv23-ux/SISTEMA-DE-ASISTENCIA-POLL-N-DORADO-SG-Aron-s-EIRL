@@ -1,27 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-CONTROLADOR (web) - Logica de interaccion de la interfaz web (Flask).
+Controlador web con Flask.
 
-Cada ruta recibe lo que el usuario envia desde el navegador, llama a los MODELOS
-(models/) para validar, calcular y guardar, y elige la VISTA a mostrar: las paginas
-views/templates/index.html y views/templates/login.html. Aqui no hay HTML ni reglas
-de negocio.
+Aqui llega lo que el usuario pone en la pagina, se manda a modelos
+para que lo guarde o lo revise, y luego se muestra la plantilla de vistas/templates.
 
-Seguridad:
-  - Hay que iniciar sesion para usar cualquier pagina (contraseñas con hash PBKDF2).
-  - Cada formulario lleva un token CSRF; la cookie de sesion es HttpOnly y SameSite=Lax.
-  - La clave que firma la sesion se genera al azar y se guarda en data/secret.key.
-  - 5 intentos fallidos seguidos bloquean ese usuario durante 60 segundos.
-  - Roles: el Administrador puede todo; el Trabajador solo ve y registra asistencia.
-    Si un Trabajador intenta entrar a una parte de administrador (por el menu o
-    escribiendo la direccion) ve "No tienes permiso." Los permisos estan en models/usuarios.py.
-
-Asistencia (pantalla Marcar asistencia):
-  - Las horas se muestran y se escriben en formato 12 h con AM/PM (se guardan en 24 h).
-  - Para marcar ENTRADA o SALIDA hay que tener un turno elegido; la pantalla lo propone sola
-    segun la hora, pero el servidor rechaza una marcacion sin turno.
-  - Solo se admite la fecha de HOY: no se aceptan fechas pasadas ni futuras.
-La exportacion de reportes es solo a Excel.
+- Hay que loguearse para entrar.
+- Si fallas 5 veces la clave te bloquea 60 seg.
+- El admin puede todo, el trabajador solo marca asistencia.
+- La asistencia se muestra en 12h pero se guarda en 24h.
+- Solo se puede marcar con la fecha de hoy y si tienes turno.
+- Los reportes salen en Excel.
 """
 
 import hmac
@@ -34,7 +23,7 @@ from functools import wraps
 from flask import (Flask, abort, flash, redirect, render_template, request,
                    send_file, session, url_for)
 
-from models.asistencia import (
+from modelos.asistencia import (
     HORA_TOPE_POR_TURNO,
     turno_segun_hora,
     buscar_asistencias_por_codigo,
@@ -44,8 +33,8 @@ from models.asistencia import (
     marcar_salida,
     ordenar_asistencias_por_fecha,
 )
-from models.auditoria import registrar_auditoria, listar_auditoria
-from models.base_datos import (
+from modelos.auditoria import registrar_auditoria, listar_auditoria
+from modelos.base_datos import (
     CARPETA_DATA,
     cargar_asistencias,
     cargar_empleados,
@@ -54,7 +43,7 @@ from models.base_datos import (
     guardar_empleados,
     insertar_usuario,
 )
-from models.empleado import (
+from modelos.empleado import (
     buscar_binario_recursivo,
     buscar_empleado_por_codigo,
     eliminar_empleado,
@@ -62,8 +51,8 @@ from models.empleado import (
     ordenar_empleados_por_codigo,
     registrar_empleado,
 )
-from models.planilla import contar_jornadas_mes, generar_planilla_mensual, total_planilla
-from models.usuarios import (
+from modelos.planilla import contar_jornadas_mes, generar_planilla_mensual, total_planilla
+from modelos.usuarios import (
     MENSAJE_SIN_PERMISO,
     ROL_ADMIN,
     ROL_SUPERADMIN_INTERNO,
@@ -78,13 +67,13 @@ from models.usuarios import (
     rol_elegido,
     tiene_permiso,
 )
-from models.validaciones import (CARGOS_VALIDOS, TURNOS_VALIDOS, formatear_hora_12, normalizar_hora,
+from modelos.validaciones import (CARGOS_VALIDOS, TURNOS_VALIDOS, formatear_hora_12, normalizar_hora,
                                  normalizar_turno, validar_formato_mes)
-from views.reporte_excel import exportar_a_excel
+from vistas.reporte_excel import exportar_a_excel
 
-# Las paginas (HTML) estan en views/templates
+# Las paginas (HTML) estan en vistas/templates
 CARPETA_PLANTILLAS = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "views", "templates"
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vistas", "templates"
 )
 
 MAX_INTENTOS = 5          # intentos fallidos antes de bloquear
@@ -189,7 +178,7 @@ def auditar(accion, entidad, detalle=""):
 
 
 def requiere_permiso(permiso):
-    """Decorador: la ruta solo la puede usar un rol que tenga ese permiso (ver models/usuarios.py)."""
+    """Decorador: la ruta solo la puede usar un rol que tenga ese permiso (ver modelos/usuarios.py)."""
     def decorador(funcion):
         @wraps(funcion)
         def envoltura(*args, **kwargs):

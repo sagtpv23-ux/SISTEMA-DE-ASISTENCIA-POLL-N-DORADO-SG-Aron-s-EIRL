@@ -8,7 +8,7 @@ Codificacion UTF-8 con BOM (utf-8-sig) para que Excel muestre bien tildes y ñ.
 import csv
 import os
 
-from models.base_datos import CARPETA_DATA, CAMPOS_ASISTENCIAS, CAMPOS_EMPLEADOS
+from modelos.base_datos import CARPETA_DATA, CAMPOS_ASISTENCIAS, CAMPOS_EMPLEADOS
 
 CAMPOS_PLANILLA = [
     "codigo", "nombres", "apellidos", "mes", "horas_manana", "horas_tarde",

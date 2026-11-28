@@ -19,8 +19,8 @@ import re
 import secrets
 from datetime import datetime
 
-from models.empleado import buscar_empleado_por_codigo
-from models.validaciones import validar_codigo_formato, validar_nombre
+from modelos.empleado import buscar_empleado_por_codigo
+from modelos.validaciones import validar_codigo_formato, validar_nombre
 
 ROL_ADMIN = "Administrador"
 ROL_TRABAJADOR = "Trabajador"

@@ -30,7 +30,7 @@ Hacer un sistema en Python que registre las entradas y salidas, que detecte solo
 - Llevar una **auditoría**: cada Insertar, Modificar, Eliminar, Buscar, Exportar, Login y Logout queda registrado con usuario, acción y fecha/hora, y no se puede editar ni borrar.
 - Poder **modificar** y **eliminar** trabajadores (si ya tienen asistencias se les da de baja para no perder el historial).
 - Cumplir con lo del curso: búsqueda binaria recursiva y recursividad. El ordenamiento usa `sorted()` de Python (Timsort, O(n log n)): se retiraron burbuja y selección porque solo sirven para proyectos pequeños (O(n²)).
-- Organizar el código con la arquitectura MVC (models, views y controllers).
+- Organizar el código con la arquitectura MVC (modelos, vistas y controladores).
 - Ofrecer una interfaz web (Flask + HTML) que se abre sola en Chrome a pantalla completa y usa los mismos módulos.
 - Trabajar todo en UTF-8 para aceptar tildes, ñ y otros caracteres especiales.
 
@@ -72,9 +72,9 @@ El código está organizado con el patrón **MVC (Modelo - Vista - Controlador)*
 
 | Capa | Carpeta | Qué hace | Equivale a |
 |---|---|---|---|
-| Modelo | `models/` | Datos y reglas del negocio: validar, registrar, calcular horas, tardanzas y planilla, y guardar en SQLite. No sabe nada de pantallas. | Lógica de negocio |
-| Vista | `views/` | Lo que el usuario ve: menú y mensajes de la consola, la página web (HTML) y el reporte en Excel. No calcula nada. | Lógica de presentación |
-| Controlador | `controllers/` | Recibe lo que el usuario pide (una opción del menú o un clic en la web), llama a los modelos y elige qué vista mostrar. | Lógica de interacción |
+| Modelo | `modelos/` | Datos y reglas del negocio: validar, registrar, calcular horas, tardanzas y planilla, y guardar en SQLite. No sabe nada de pantallas. | Lógica de negocio |
+| Vista | `vistas/` | Lo que el usuario ve: menú y mensajes de la consola, la página web (HTML) y el reporte en Excel. No calcula nada. | Lógica de presentación |
+| Controlador | `controladores/` | Recibe lo que el usuario pide (una opción del menú o un clic en la web), llama a los modelos y elige qué vista mostrar. | Lógica de interacción |
 
 Regla de dependencias: los modelos no importan vistas ni controladores, y las vistas no importan controladores (lo comprueba la prueba P38). Así, la misma lógica de negocio sirve para la consola y para la web.
 
@@ -82,7 +82,7 @@ Regla de dependencias: los modelos no importan vistas ni controladores, y las vi
 PROYECTO_FINAL_EP-FUNDAMENTOS/
 ├── main.py                       Entrada de la versión de consola
 ├── app_web.py                    Entrada de la versión web (abre Chrome)
-├── models/                       MODELO: datos y reglas de negocio
+├── modelos/                       MODELO: datos y reglas de negocio
 │   ├── validaciones.py           Reglas de validación (código, DNI, turno, fecha, hora, mes)
 │   ├── empleado.py               Registro, búsqueda (lineal y binaria recursiva) y orden por código
 │   ├── asistencia.py             Entrada/salida, horas, tardanza por turno, orden por fecha
@@ -90,7 +90,7 @@ PROYECTO_FINAL_EP-FUNDAMENTOS/
 │   ├── usuarios.py               Usuarios, roles, hash PBKDF2 de contraseñas y autenticación
 │   ├── auditoria.py              Historial de cambios (quién, qué y cuándo)
 │   └── base_datos.py             Base de datos SQLite: guarda y carga empleados y asistencias
-├── views/                        VISTA: lo que el usuario ve
+├── vistas/                        VISTA: lo que el usuario ve
 │   ├── consola.py                Menú, mensajes y captura de datos por teclado
 │   ├── reporte_excel.py          Exportación a Excel (.xlsx)
 │   ├── reporte_csv.py            (sin uso: la exportación es solo a Excel)
@@ -98,7 +98,7 @@ PROYECTO_FINAL_EP-FUNDAMENTOS/
 │   └── templates/
 │       ├── index.html            Página web (HTML + CSS): Trabajadores, Asistencia, Planilla, Auditoría y Usuarios
 │       └── login.html            Inicio de sesión y creación del primer Administrador
-├── controllers/                  CONTROLADOR: lógica de interacción
+├── controladores/                  CONTROLADOR: lógica de interacción
 │   ├── consola_controller.py     Opciones del menú de consola
 │   └── web_controller.py         Rutas de la interfaz web (Flask)
 ├── pruebas.py                    Casos de prueba automáticos
@@ -143,25 +143,25 @@ Se ejecuta con `python app_web.py`, pide iniciar sesión y tiene estas pestañas
 
 En la pestaña Trabajadores, el Administrador además ve los botones **Modificar** y **Eliminar** de cada fila.
 
-Usa los mismos módulos y la misma base de datos que el menú de consola, así que ambos se pueden usar con los mismos datos. El HTML y el CSS están en `views/templates/index.html` (vista) y `controllers/web_controller.py` conecta los botones con los modelos.
+Usa los mismos módulos y la misma base de datos que el menú de consola, así que ambos se pueden usar con los mismos datos. El HTML y el CSS están en `vistas/templates/index.html` (vista) y `controladores/web_controller.py` conecta los botones con los modelos.
 
 **Reglas de la pantalla Asistencia (web).** Se validan siempre en el servidor (`_validar_marcacion` en `web_controller.py`); la página solo ayuda a cumplirlas (pruebas P70 a P72):
 
 - **Hora en AM/PM.** La hora se elige con tres casillas (hora 1-12, minutos y AM/PM), viene con la hora actual y se mantiene al día mientras no se toque. Las tablas y los mensajes muestran `08:15 AM`, `04:45 PM`. Internamente se guarda en 24 h (`16:45`) para que las comparaciones y la planilla no cambien. `12:00 AM` es medianoche y `12:00 PM` mediodía.
 - **Turno obligatorio.** No se marca entrada ni salida sin turno. El formulario no tiene opción vacía: propone solo el turno según la hora (antes de las 14:00 Mañana, desde las 14:00 Tarde) y la persona puede cambiarlo. Si llega una marcación sin turno o con un turno inválido, el servidor la rechaza.
 - **Solo la fecha de hoy.** El campo Fecha trae la fecha actual, no se puede editar y el servidor rechaza cualquier otra (pasada, futura o con otro formato). Por eso ya no se pueden registrar ni corregir asistencias de días anteriores desde la web.
-- **Exportación solo a Excel** (web y consola). Los módulos `views/reporte_csv.py` y `views/reporte_json.py` ya no se usan desde ninguna pantalla.
+- **Exportación solo a Excel** (web y consola). Los módulos `vistas/reporte_csv.py` y `vistas/reporte_json.py` ya no se usan desde ninguna pantalla.
 
 ### 9.1 Autenticación, roles y auditoría
 
-**Autenticación.** Los usuarios se guardan en la tabla `usuarios`. La contraseña no se guarda: se guarda un hash PBKDF2-HMAC-SHA256 con sal aleatoria y 200 000 iteraciones (`models/usuarios.py`, solo librería estándar). Reglas del **usuario**: solo letras (A-Z, sin tildes ni ñ), números y guion bajo `_`; debe empezar con una letra; de 4 a 15 caracteres; sin espacios ni símbolos (se guarda en minúsculas, así que `Juan_01` y `juan_01` son el mismo usuario). Si el usuario es inválido, el programa muestra el motivo exacto (espacios, primera letra, largo o símbolos) y no deja continuar. Reglas de la **contraseña**: de 8 a 128 caracteres con al menos una letra y un número, distinta del usuario. El mensaje de error es siempre "Usuario o contraseña incorrectos", sin decir cuál falló.
+**Autenticación.** Los usuarios se guardan en la tabla `usuarios`. La contraseña no se guarda: se guarda un hash PBKDF2-HMAC-SHA256 con sal aleatoria y 200 000 iteraciones (`modelos/usuarios.py`, solo librería estándar). Reglas del **usuario**: solo letras (A-Z, sin tildes ni ñ), números y guion bajo `_`; debe empezar con una letra; de 4 a 15 caracteres; sin espacios ni símbolos (se guarda en minúsculas, así que `Juan_01` y `juan_01` son el mismo usuario). Si el usuario es inválido, el programa muestra el motivo exacto (espacios, primera letra, largo o símbolos) y no deja continuar. Reglas de la **contraseña**: de 8 a 128 caracteres con al menos una letra y un número, distinta del usuario. El mensaje de error es siempre "Usuario o contraseña incorrectos", sin decir cuál falló.
 
 - Consola: 3 intentos y el programa se cierra. La contraseña se escribe oculta (`getpass`).
 - Web: la sesión dura 8 horas, la cookie es `HttpOnly` y `SameSite=Lax`, cada formulario lleva un token CSRF, y 5 intentos fallidos seguidos bloquean a ese usuario 60 segundos dentro del proceso activo. La clave que firma la sesión se genera al azar y se guarda en `data/secret.key` (no se distribuye ni se sube a GitHub). Para HTTPS se debe activar `SESSION_COOKIE_SECURE`; en el modo local HTTP de `127.0.0.1` permanece desactivado.
 
 **Nombre completo.** El nombre de cada usuario (también el del primer Administrador) debe ser nombres y apellidos: solo letras (con tildes y ñ), espacios, guion o apóstrofo, al menos 2 palabras y hasta 60 caracteres. Se rechazan los números (`123566`), los símbolos (`@`) y una sola palabra (prueba P61).
 
-**Roles.** Hay dos roles: **Administrador** y **Trabajador**. Ambos inician sesión, pero con limitaciones. Los permisos están en una sola tabla (`PERMISOS_POR_ROL` en `models/usuarios.py`) y la consola y la web la consultan siempre.
+**Roles.** Hay dos roles: **Administrador** y **Trabajador**. Ambos inician sesión, pero con limitaciones. Los permisos están en una sola tabla (`PERMISOS_POR_ROL` en `modelos/usuarios.py`) y la consola y la web la consultan siempre.
 
 | Parte del sistema | Trabajador | Administrador |
 |---|---|---|
@@ -186,17 +186,17 @@ Cuando un Trabajador intenta entrar a una parte de administrador (escribiendo la
 ### 10. Reglas de negocio
 
 - La empresa trabaja con **2 turnos**: `M` (Mañana) y `T` (Tarde).
-- Hora tope de entrada por turno: **Mañana 08:00** y **Tarde 14:00**. Son valores de ejemplo configurables en `HORA_TOPE_POR_TURNO` (`models/asistencia.py`); deben confirmarse con la gerencia.
+- Hora tope de entrada por turno: **Mañana 08:00** y **Tarde 14:00**. Son valores de ejemplo configurables en `HORA_TOPE_POR_TURNO` (`modelos/asistencia.py`); deben confirmarse con la gerencia.
 - Una entrada posterior al tope de **su turno** se registra como tardanza.
 - El pago es **mensual**: horas trabajadas en el mes × tarifa por hora del trabajador.
 - Formatos: código `E###` (ejemplo `E001`), DNI de 8 dígitos, fecha `AAAA-MM-DD`, hora `HH:MM`, mes `AAAA-MM`.
 - Cargos válidos: Parrillero, Mesero, Caja, Cocina y Administracion.
 - DNI: 8 dígitos (0-9). Se rechazan los DNI con todos los dígitos iguales (`00000000`, `11111111`), las secuencias (`12345678`, `87654321`), los patrones repetidos (`12121212`, `12341234`) y los DNI repetidos entre trabajadores.
 - **Límites de los datos** (valores de ejemplo, deben confirmarse con la gerencia):
-  - Tarifa por hora: mayor que 0 y hasta **S/ 500** (`MAX_TARIFA_HORA` en `models/validaciones.py`), con punto decimal y máximo 2 decimales. Se rechazan `inf`, `infinity`, `nan`, `1e999`, notación científica, comas y dígitos que no sean 0-9.
-  - Horario del local: solo se aceptan marcaciones entre **06:00 y 23:00** (`HORA_APERTURA` y `HORA_CIERRE` en `models/asistencia.py`). La entrada debe ser antes de las 23:00 y la salida después de las 06:00 y hasta las 23:00.
+  - Tarifa por hora: mayor que 0 y hasta **S/ 500** (`MAX_TARIFA_HORA` en `modelos/validaciones.py`), con punto decimal y máximo 2 decimales. Se rechazan `inf`, `infinity`, `nan`, `1e999`, notación científica, comas y dígitos que no sean 0-9.
+  - Horario del local: solo se aceptan marcaciones entre **06:00 y 23:00** (`HORA_APERTURA` y `HORA_CIERRE` en `modelos/asistencia.py`). La entrada debe ser antes de las 23:00 y la salida después de las 06:00 y hasta las 23:00.
   - La hora de salida debe ser **posterior** a la de entrada (no se acepta la misma hora).
-  - Una jornada no puede durar más de **12 horas** (`MAX_HORAS_JORNADA` en `models/asistencia.py`).
+  - Una jornada no puede durar más de **12 horas** (`MAX_HORAS_JORNADA` en `modelos/asistencia.py`).
 
 ### 11. Base de datos y privacidad
 
@@ -211,7 +211,7 @@ Cuando un Trabajador intenta entrar a una parte de administrador (escribiendo la
 
 Las tablas nuevas se crean solas al abrir una base existente: no hay que migrar nada a mano.
 
-`models/base_datos.py` es el único archivo que habla con la base; el resto del programa sigue trabajando con listas de diccionarios. Cada guardado es una transacción: si algo falla (por ejemplo un código repetido), la base queda como estaba. Si existen los CSV de versiones anteriores (`data/empleados.csv` y `data/asistencias.csv`), sus datos se importan solos la primera vez que se crea la base.
+`modelos/base_datos.py` es el único archivo que habla con la base; el resto del programa sigue trabajando con listas de diccionarios. Cada guardado es una transacción: si algo falla (por ejemplo un código repetido), la base queda como estaba. Si existen los CSV de versiones anteriores (`data/empleados.csv` y `data/asistencias.csv`), sus datos se importan solos la primera vez que se crea la base.
 
 Los archivos de la carpeta `data/` contienen datos personales (DNI, horarios y tarifas), protegidos por la Ley N.° 29733 (Protección de Datos Personales). Por eso el `.gitignore` **no sube** los `.db`, `.csv`, `.xlsx`, `.json` ni la clave `secret.key` a GitHub. Los reportes exportados (Excel) se guardan en `data/`. Si el Excel está abierto, el programa avisa y no se cierra: hay que cerrarlo y volver a exportar.
 
@@ -219,7 +219,7 @@ Los archivos de la carpeta `data/` contienen datos personales (DNI, horarios y t
 
 **Portabilidad:** no hay rutas fijas, por lo que el proyecto corre en otra computadora con solo Python, openpyxl y flask. Como `data/` no se sube a GitHub, para llevar los datos hay que copiar el archivo `data/asistencia.db` a mano.
 
-**Seguridad contra inyección SQL:** (1) todo dato que escribe el usuario viaja a SQLite como *parámetro* (`?`), nunca se concatena dentro del texto SQL, así que un texto como `'; DROP TABLE empleados; --` se trata solo como dato; (2) los nombres de tabla y de columnas no vienen del usuario: salen de constantes y se verifican contra una lista blanca (`TABLAS_PERMITIDAS` en `models/base_datos.py`); (3) además, la validación rechaza los datos con formato inválido antes de llegar a la base. Lo comprueban las pruebas P41 y P42.
+**Seguridad contra inyección SQL:** (1) todo dato que escribe el usuario viaja a SQLite como *parámetro* (`?`), nunca se concatena dentro del texto SQL, así que un texto como `'; DROP TABLE empleados; --` se trata solo como dato; (2) los nombres de tabla y de columnas no vienen del usuario: salen de constantes y se verifican contra una lista blanca (`TABLAS_PERMITIDAS` en `modelos/base_datos.py`); (3) además, la validación rechaza los datos con formato inválido antes de llegar a la base. Lo comprueban las pruebas P41 y P42.
 
 ### 12. Temas del curso que usamos
 
@@ -229,7 +229,7 @@ if, while, funciones, módulos, listas de diccionarios, base de datos SQLite (sq
 
 Cada integrante trabaja en su propia rama (`feature/validaciones`, `feature/empleados`, `feature/asistencia`, `feature/persistencia-reportes`, `feature/main-integracion`) y la une a `main` con un Pull Request.
 
-Ramas sugeridas para lo nuevo: `feature/autenticacion` (models/usuarios.py, login de consola y web), `feature/auditoria` (models/auditoria.py y su vista) y `feature/exportaciones` (views/reporte_csv.py y reporte_json.py). Las versiones se marcan con etiquetas:
+Ramas sugeridas para lo nuevo: `feature/autenticacion` (modelos/usuarios.py, login de consola y web), `feature/auditoria` (modelos/auditoria.py y su vista) y `feature/exportaciones` (vistas/reporte_csv.py y reporte_json.py). Las versiones se marcan con etiquetas:
 
 ```
 git tag -a v1.0 -m "Version de consola con SQLite y Excel"
