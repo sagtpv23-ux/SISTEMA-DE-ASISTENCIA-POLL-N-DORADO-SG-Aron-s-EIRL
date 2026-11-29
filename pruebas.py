@@ -15,6 +15,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import uuid
 
 from modelos.empleado import (
     registrar_empleado,
@@ -796,7 +797,7 @@ def ejecutar():
     caso("P53", "Exportacion a archivos de texto: CSV (3 archivos) y JSON, en UTF-8",
          "Archivos creados con los datos correctos y las tildes bien; una ruta invalida no cierra el programa", p53)
 
-    # ---------- Interfaz web (cliente de pruebas de Flask, sin abrir navegador ni tocar data/) ----------
+    #  Interfaz web (cliente de pruebas de Flask, sin abrir navegador ni tocar data/) 
     ESTADO_WEB = {}
 
     def cargar_web():
@@ -807,11 +808,11 @@ def ejecutar():
             base_datos.cargar_asistencias = lambda *a, **k: []
             base_datos.CARPETA_DATA = carpeta                 # la clave secreta se crea en una carpeta temporal
             try:
-                from controladores import web_controller
+                from controladores import web_controlador
             finally:
                 base_datos.cargar_empleados, base_datos.cargar_asistencias, base_datos.CARPETA_DATA = guardados_bd
                 shutil.rmtree(carpeta, ignore_errors=True)
-            ESTADO_WEB["web"] = web_controller
+            ESTADO_WEB["web"] = web_controlador
         return ESTADO_WEB["web"]
 
     HOY = datetime.now().strftime("%Y-%m-%d")      # la web solo admite marcar con la fecha de hoy
@@ -937,7 +938,7 @@ def ejecutar():
         entrar(c, "admin", "Clave1234")
         t = csrf(c)
         with tempfile.TemporaryDirectory() as tmp:
-            web.exportar_a_excel = lambda e, a, planilla=None: exportar_a_excel(e, a, os.path.join(tmp, "r.xlsx"), planilla=planilla)
+            web.exportar_a_excel = lambda e, a, planilla=None: exportar_a_excel(e, a, os.path.join(tmp, f"r_{uuid.uuid4().hex[:8]}.xlsx"), planilla=planilla)
             c.post("/trabajadores", data={"csrf": t, "codigo": "E001", "nombres": "Ana", "apellidos": "Perez",
                                           "dni": "70234815", "cargo": "Caja", "turno": "Mañana", "tarifa": "8.5"})
             c.get("/?vista=trabajadores&buscar=E001")
@@ -948,6 +949,7 @@ def ejecutar():
             editar = c.get("/?vista=editar&codigo=E001")
             plan = generar_planilla_mensual(web.empleados, web.asistencias, MES_HOY)
             xlsx = c.get(f"/exportar?mes={MES_HOY}&formato=excel")
+            xlsx.close()
             js = c.get(f"/exportar?mes={MES_HOY}&formato=json")      # ya no existe: solo Excel
             zp = c.get(f"/exportar?mes={MES_HOY}&formato=csv")       # ya no existe: solo Excel
             malo = c.get(f"/exportar?mes={MES_HOY}&formato=exe")
@@ -1386,9 +1388,10 @@ def ejecutar():
         mensajes = c.get(f"/?vista=planilla&mes={MES_HOY}").get_data(as_text=True)
         solo_excel = all(r.status_code == 302 for r in rechazados)
         with tempfile.TemporaryDirectory() as tmp:
-            web.exportar_a_excel = lambda e, a, planilla=None: exportar_a_excel(e, a, os.path.join(tmp, "r.xlsx"), planilla=planilla)
+            web.exportar_a_excel = lambda e, a, planilla=None: exportar_a_excel(e, a, os.path.join(tmp, f"r_{uuid.uuid4().hex[:8]}.xlsx"), planilla=planilla)
             xlsx = c.get(f"/exportar?mes={MES_HOY}&formato=excel")
             xlsx_ok = xlsx.status_code == 200 and xlsx.get_data()[:2] == b"PK"      # un .xlsx es un zip
+            xlsx.close()
         llamadas = []
         original = consola_controladora.exportar_a_excel
         consola_controladora.exportar_a_excel = lambda e, a, planilla=None: llamadas.append(1) or "reporte.xlsx"
