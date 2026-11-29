@@ -60,7 +60,7 @@ Abrir la carpeta del proyecto en terminal y poner:
 
 python main.py     # abre el menú principal en la consola
 python app_web.py  # abre la interfaz web en Chrome (pantalla completa, F11 para salir)
-python pruebas.py  # corre las 69 pruebas, tiene que salir 69/69 (no toca la carpeta data/)
+python pruebas.py  # corre las 74 pruebas, tiene que salir 74/74 (no toca la carpeta data/)
 
 **Primera vez:** no existe ningún usuario ni contraseña por defecto. Tanto la consola como la web piden crear primero el usuario Administrador. Después hay que iniciar sesión cada vez.
 
@@ -216,8 +216,6 @@ Las tablas nuevas se crean solas al abrir una base existente: no hay que migrar 
 Los archivos de la carpeta `data/` contienen datos personales (DNI, horarios y tarifas), protegidos por la Ley N.° 29733 (Protección de Datos Personales). Por eso el `.gitignore` **no sube** los `.db`, `.csv`, `.xlsx`, `.json` ni la clave `secret.key` a GitHub. Los reportes exportados (Excel) se guardan en `data/`. Si el Excel está abierto, el programa avisa y no se cierra: hay que cerrarlo y volver a exportar.
 
 **Codificación UTF-8:** todo el proyecto usa UTF-8 (código con la cabecera `# -*- coding: utf-8 -*-`, base de datos SQLite y página web), por lo que se aceptan tildes, ñ, ü, ç y cualquier letra en nombres y apellidos. Los CSV antiguos se importan con o sin BOM.
-
-**Portabilidad:** no hay rutas fijas, por lo que el proyecto corre en otra computadora con solo Python, openpyxl y flask. Como `data/` no se sube a GitHub, para llevar los datos hay que copiar el archivo `data/asistencia.db` a mano.
 
 **Seguridad contra inyección SQL:** (1) todo dato que escribe el usuario viaja a SQLite como *parámetro* (`?`), nunca se concatena dentro del texto SQL, así que un texto como `'; DROP TABLE empleados; --` se trata solo como dato; (2) los nombres de tabla y de columnas no vienen del usuario: salen de constantes y se verifican contra una lista blanca (`TABLAS_PERMITIDAS` en `modelos/base_datos.py`); (3) además, la validación rechaza los datos con formato inválido antes de llegar a la base. Lo comprueban las pruebas P41 y P42.
 
